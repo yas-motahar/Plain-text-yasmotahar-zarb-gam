@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی جدول ضرب</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky: #5BC8F5;
+    --cloud: #FFFFFF;
+    --sun: #FFD93D;
+    --grass: #6BCB77;
+    --dark-grass: #4DA65A;
+    --star: #FF6B6B;
+    --purple: #C77DFF;
+    --orange: #FF9A3C;
+    --card-bg: #FFF9F0;
+    --correct: #6BCB77;
+    --wrong: #FF6B6B;
+  }
+
+  body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background: linear-gradient(180deg, #87CEEB 0%, #B8E8FF 40%, #6BCB77 40%, #4DA65A 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    overflow-x: hidden;
+  }
+
+  /* ☀️ Sun */
+  .sun {
+    position: fixed;
+    top: 15px;
+    left: 30px;
+    width: 70px; height: 70px;
+    background: radial-gradient(circle, #FFE566, #FFD93D);
+    border-radius: 50%;
+    box-shadow: 0 0 30px #FFD93D99;
+    animation: sunPulse 3s ease-in-out infinite;
+    z-index: 0;
+  }
+  .sun::before {
+    content: '😎';
+    position: absolute;
+    font-size: 36px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes sunPulse {
+    0%,100%{box-shadow:0 0 30px #FFD93D99}
+    50%{box-shadow:0 0 55px #FFD93Dcc}
+  }
+
+  /* ☁️ Clouds */
+  .cloud {
+    position: fixed;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    z-index: 0;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .c1 { width:100px;height:35px;top:20px;right:10%;animation:cloudFloat 8s linear infinite; }
+  .c1::before{width:50px;height:50px;top:-20px;right:15px;}
+  .c1::after{width:35px;height:35px;top:-12px;right:45px;}
+  .c2 { width:130px;height:40px;top:55px;right:40%;animation:cloudFloat 12s linear infinite reverse; }
+  .c2::before{width:60px;height:60px;top:-25px;right:20px;}
+  .c2::after{width:40px;height:40px;top:-15px;right:60px;}
+  .c3 { width:90px;height:30px;top:30px;left:20%;animation:cloudFloat 10s linear infinite; }
+  .c3::before{width:45px;height:45px;top:-18px;right:10px;}
+  .c3::after{width:30px;height:30px;top:-10px;right:40px;}
+  @keyframes cloudFloat {
+    0%{transform:translateX(0)}
+    50%{transform:translateX(20px)}
+    100%{transform:translateX(0)}
+  }
+
+  /* 🌸 Flowers */
+  .flowers {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 0 10px;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .flower { font-size: 28px; animation: flowerSway 2s ease-in-out infinite; }
+  .flower:nth-child(2n){ animation-delay: 0.5s; }
+  .flower:nth-child(3n){ animation-delay: 1s; }
+  @keyframes flowerSway {
+    0%,100%{transform:rotate(-5deg)}
+    50%{transform:rotate(5deg)}
+  }
+
+  /* 🎮 Game Container */
+  .game-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 500px;
+    padding-bottom: 60px;
+  }
+
+  /* 🎪 Header */
+  .header {
+    text-align: center;
+    margin: 10px 0 15px;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 3px 0 #3a7bd5, 0 5px 10px rgba(0,0,0,0.2);
+    letter-spacing: 1px;
+  }
+  .header .subtitle {
+    font-size: 1rem;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    margin-top: 4px;
+  }
+
+  /* 📊 Score Board */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+  .score-card {
+    background: white;
+    border-radius: 20px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .score-card.stars { color: #e67e00; }
+  .score-card.hearts { color: #e74c3c; }
+  .score-card.level { color: #8e44ad; }
+
+  /* 🎯 Question Card */
+  .question-card {
+    background: linear-gradient(135deg, #FFF9F0, #FFF0D6);
+    border-radius: 30px;
+    padding: 25px 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.8);
+    margin-bottom: 18px;
+    border: 3px solid #FFD93D;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, #FFD93D33, transparent);
+    border-radius: 50%;
+  }
+
+  .character {
+    font-size: 3.5rem;
+    margin-bottom: 5px;
+    animation: charBounce 1s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes charBounce {
+    0%,100%{transform:translateY(0) rotate(-3deg)}
+    50%{transform:translateY(-8px) rotate(3deg)}
+  }
+
+  .question-text {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #2c3e50;
+    margin: 8px 0;
+    direction: ltr;
+  }
+  .question-text .op {
+    color: #e67e00;
+    margin: 0 6px;
+  }
+  .question-text .eq {
+    color: #8e44ad;
+    margin: 0 6px;
+  }
+  .question-text .blank {
+    display: inline-block;
+    min-width: 60px;
+    border-bottom: 4px solid #e74c3c;
+    color: #e74c3c;
+    text-align: center;
+  }
+
+  .hint-text {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-top: 4px;
+  }
+
+  /* 🔘 Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .option-btn {
+    background: linear-gradient(135deg, #ffffff, #f8f4ff);
+    border: 3px solid #C77DFF;
+    border-radius: 22px;
+    padding: 15px 10px;
+    font-size: 1.8rem;
+    font-weight: 900;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    color: #6c3483;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 5px 0 #9b59b6, 0 7px 10px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #9b59b6, 0 10px 15px rgba(0,0,0,0.15);
+  }
+  .option-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #9b59b6;
+  }
+  .option-btn.correct {
+    background: linear-gradient(135deg, #d5f5e3, #a9dfbf);
+    border-color: #27ae60;
+    color: #1a5e38;
+    box-shadow: 0 5px 0 #1e8449;
+    animation: correctPop 0.4s ease;
+  }
+  .option-btn.wrong {
+    background: linear-gradient(135deg, #fde8e8, #f5b7b1);
+    border-color: #e74c3c;
+    color: #7b241c;
+    box-shadow: 0 5px 0 #c0392b;
+    animation: wrongShake 0.4s ease;
+  }
+  @keyframes correctPop {
+    0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}
+  }
+  @keyframes wrongShake {
+    0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}
+  }
+
+  /* 🏆 Progress Bar */
+  .progress-wrap {
+    background: rgba(255,255,255,0.4);
+    border-radius: 20px;
+    height: 16px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD93D, #FF6B6B);
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    position: relative;
+  }
+  .progress-bar::after {
+    content: '⭐';
+    position: absolute;
+    right: -8px; top: -4px;
+    font-size: 20px;
+    animation: starBounce 0.5s ease;
+  }
+  @keyframes starBounce {
+    0%{transform:scale(0)}100%{transform:scale(1)}
+  }
+
+  /* 🎉 Feedback Popup */
+  .feedback {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    border-radius: 30px;
+    padding: 25px 35px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+    min-width: 250px;
+  }
+  .feedback.show { transform: translate(-50%, -50%) scale(1); }
+  .feedback .fb-emoji { font-size: 4rem; }
+  .feedback .fb-text { font-size: 1.5rem; font-weight: 900; margin: 10px 0 5px; }
+  .feedback .fb-sub { font-size: 1rem; color: #7f8c8d; }
+  .feedback.correct-fb { border: 4px solid #27ae60; }
+  .feedback.wrong-fb { border: 4px solid #e74c3c; }
+
+  /* 🏆 Results Screen */
+  .results-screen {
+    display: none;
+    background: linear-gradient(135deg, #FFF9F0, #FFF0D6);
+    border-radius: 30px;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border: 4px solid #FFD93D;
+    margin-top: 10px;
+  }
+  .results-screen.show { display: block; animation: resultPop 0.5s ease; }
+  @keyframes resultPop {
+    0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}
+  }
+  .result-trophy { font-size: 5rem; animation: trophySpin 1s ease; }
+  @keyframes trophySpin {
+    0%{transform:rotate(-20deg) scale(0)}100%{transform:rotate(0) scale(1)}
+  }
+  .result-title { font-size: 1.8rem; font-weight: 900; color: #e67e00; margin: 10px 0; }
+  .result-score { font-size: 1.2rem; color: #2c3e50; margin-bottom: 15px; }
+  .star-display { font-size: 2rem; margin: 10px 0; letter-spacing: 5px; }
+
+  /* 🔢 Table Selector */
+  .table-selector {
+    background: rgba(255,255,255,0.85);
+    border-radius: 25px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .table-selector h3 { font-size: 1rem; color: #555; margin-bottom: 10px; }
+  .table-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .table-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid #C77DFF;
+    background: white;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #6c3483;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .table-btn:hover { background: #C77DFF; color: white; transform: scale(1.1); }
+  .table-btn.active { background: #C77DFF; color: white; box-shadow: 0 3px 8px #C77DFF88; }
+
+  /* Buttons */
+  .btn-next, .btn-restart {
+    background: linear-gradient(135deg, #FF6B6B, #ee5a24);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c0392b;
+    transition: all 0.15s;
+    margin-top: 5px;
+  }
+  .btn-next:hover, .btn-restart:hover { transform: translateY(-2px); }
+  .btn-next:active, .btn-restart:active { transform: translateY(3px); box-shadow: 0 2px 0 #c0392b; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 90;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.show { display: block; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    pointer-events: none;
+    z-index: 200;
+    animation: confettiFall 1.5s ease forwards;
+  }
+  @keyframes confettiFall {
+    0%{transform:translateY(-50px) rotate(0deg); opacity:1}
+    100%{transform:translateY(100vh) rotate(720deg); opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorations -->
+<div class="sun"></div>
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+<div class="cloud c3"></div>
+<div class="flowers">
+  <span class="flower">🌸</span><span class="flower">🌻</span><span class="flower">🌷</span>
+  <span class="flower">🌸</span><span class="flower">🌼</span><span class="flower">🌺</span>
+  <span class="flower">🌸</span><span class="flower">🌻</span><span class="flower">🌷</span>
+  <span class="flower">🌼</span><span class="flower">🌸</span><span class="flower">🌺</span>
+  <span class="flower">🌼</span><span class="flower">🌸</span><span class="flower">🌺</span>
+</div>
+
+<div class="game-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>🌟 بازی جدول ضرب - دبستان یاس مطهر 🌟</h1>
+    <div class="subtitle">گزینه درست رو انتخاب کن! 🎯</div>
+  </div>
+
+  <!-- Table Selector -->
+  <div class="table-selector" id="tableSelector">
+    <h3>🔢 جدول ضرب چندتا رو بازی کنی؟</h3>
+    <div class="table-btns">
+      <button class="table-btn active" onclick="selectTable(5)" id="btn5">۵</button>
+      <button class="table-btn" onclick="selectTable(6)" id="btn6">۶</button>
+      <button class="table-btn" onclick="selectTable(7)" id="btn7">۷</button>
+      <button class="table-btn" onclick="selectTable(8)" id="btn8">۸</button>
+      <button class="table-btn" onclick="selectTable(9)" id="btn9">۹</button>
+      <button class="table-btn" onclick="selectTable(10)" id="btn10">۱۰</button>
+      <button class="table-btn" onclick="selectTable(0)" id="btn0">🎲 تصادفی</button>
+    </div>
+  </div>
+
+  <!-- Score Board -->
+  <div class="scoreboard">
+    <div class="score-card stars">⭐ <span id="scoreDisplay">۰</span></div>
+    <div class="score-card hearts">❤️ <span id="livesDisplay">۳</span></div>
+    <div class="score-card level">📚 سوال <span id="qNumDisplay">۱</span>/۱۰</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:10%"></div>
+  </div>
+
+  <!-- Question Card -->
+  <div class="question-card" id="questionCard">
+    <span class="character" id="character">🦁</span>
+    <div class="question-text" id="questionText"></div>
+    <div class="hint-text" id="hintText"></div>
+  </div>
+
+  <!-- Options -->
+  <div class="options-grid" id="optionsGrid"></div>
+
+  <!-- Results -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="result-trophy" id="resultTrophy">🏆</div>
+    <div class="result-title" id="resultTitle">آفرین!</div>
+    <div class="star-display" id="starDisplay">⭐⭐⭐</div>
+    <div class="result-score" id="resultScore"></div>
+    <button class="btn-restart" onclick="restartGame()">🔄 دوباره بازی کن!</button>
+  </div>
+</div>
+
+<!-- Feedback Popup -->
+<div class="overlay" id="overlay"></div>
+<div class="feedback" id="feedbackPopup">
+  <div class="fb-emoji" id="fbEmoji"></div>
+  <div class="fb-text" id="fbText"></div>
+  <div class="fb-sub" id="fbSub"></div>
+</div>
+
+<script>
+  // Persian numeral converter
+  const toPersian = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+  const CHARS = ['🦁','🐯','🦊','🐼','🦄','🐸','🦋','🐬','🦉','🌈','🦊','🐧'];
+  const CORRECT_MSGS = [
+    ['🎉 آفرین!', 'عالی بود! تو خیلی باهوشی!'],
+    ['⭐ ممتاز!', 'جدول ضرب رو خوب بلدی!'],
+    ['🌟 فوق‌العاده!', 'یه ستاره واقعی هستی!'],
+    ['🏆 برنده!', 'همینطور ادامه بده!'],
+    ['🎯 دقیق!', 'پاسخ درست بود!']
+  ];
+  const WRONG_MSGS = [
+    ['😅 اشتباه!', 'دوباره تلاش کن!'],
+    ['💪 تقریباً!', 'دفعه بعد درست میشه!'],
+    ['🤔 نه!', 'تمرین کن تا بهتر بشی!']
+  ];
+
+  let selectedTable = 5;
+  let questions = [];
+  let current = 0;
+  let score = 0;
+  let lives = 3;
+  let answered = false;
+  let totalQuestions = 10;
+
+  function selectTable(t) {
+    selectedTable = t;
+    document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn' + (t===0?'0':t)).classList.add('active');
+    restartGame();
+  }
+
+  function generateQuestions() {
+    const qs = [];
+    const tables = selectedTable === 0 ? [5,6,7,8,9,10] : [selectedTable];
+    while(qs.length < totalQuestions) {
+      const t = tables[Math.floor(Math.random()*tables.length)];
+      const n = Math.floor(Math.random()*10)+1;
+      if(!qs.find(q=>q.a===t&&q.b===n)) qs.push({a:t, b:n, ans:t*n});
+    }
+    return qs;
+  }
+
+  function generateOptions(correct) {
+    const opts = new Set([correct]);
+    while(opts.size < 4) {
+      const off = Math.floor(Math.random()*20)-10;
+      const v = correct + off;
+      if(v > 0 && v !== correct) opts.add(v);
+    }
+    return [...opts].sort(()=>Math.random()-0.5);
+  }
+
+  function loadQuestion() {
+    if(current >= totalQuestions) { showResults(); return; }
+    answered = false;
+    const q = questions[current];
+    document.getElementById('character').textContent = CHARS[current % CHARS.length];
+    document.getElementById('questionText').innerHTML =
+      `<span>${toPersian(q.a)}</span><span class="op">×</span><span>${toPersian(q.b)}</span><span class="eq">=</span><span class="blank">?</span>`;
+    document.getElementById('hintText').textContent =
+      `${toPersian(q.a)} ضربدر ${toPersian(q.b)} چقدر میشه؟`;
+
+    const opts = generateOptions(q.ans);
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = toPersian(o);
+      btn.setAttribute('data-val', o);
+      btn.onclick = () => checkAnswer(o, btn);
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('qNumDisplay').textContent = toPersian(current+1);
+    document.getElementById('progressBar').style.width = ((current+1)/totalQuestions*100)+'%';
+    document.getElementById('livesDisplay').textContent = '❤️'.repeat(lives);
+    document.getElementById('scoreDisplay').textContent = toPersian(score);
+  }
+
+  function checkAnswer(val, btn) {
+    if(answered) return;
+    answered = true;
+    const q = questions[current];
+    const isCorrect = val === q.ans;
+
+    document.querySelectorAll('.option-btn').forEach(b => {
+      b.disabled = true;
+      if(parseInt(b.getAttribute('data-val')) === q.ans) b.classList.add('correct');
+    });
+
+    if(isCorrect) {
+      btn.classList.add('correct');
+      score += 10;
+      const msg = CORRECT_MSGS[Math.floor(Math.random()*CORRECT_MSGS.length)];
+      showFeedback(true, msg[0], msg[1]);
+      launchConfetti();
+    } else {
+      btn.classList.add('wrong');
+      lives = Math.max(0, lives-1);
+      if(lives === 0) { setTimeout(()=>{ closeFeedback(); showResults(); }, 1500); }
+      const msg = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
+      showFeedback(false, msg[0], `جواب درست: ${toPersian(q.ans)}`);
+    }
+
+    document.getElementById('livesDisplay').textContent =
+      '❤️'.repeat(lives) + (lives < 3 ? '🖤'.repeat(3-lives) : '');
+    document.getElementById('scoreDisplay').textContent = toPersian(score);
+
+    if(lives > 0) setTimeout(() => { closeFeedback(); current++; loadQuestion(); }, 1600);
+  }
+
+  function showFeedback(correct, text, sub) {
+    const popup = document.getElementById('feedbackPopup');
+    document.getElementById('fbEmoji').textContent = correct ? '🎉' : '😅';
+    document.getElementById('fbText').textContent = text;
+    document.getElementById('fbSub').textContent = sub;
+    popup.className = 'feedback ' + (correct ? 'correct-fb' : 'wrong-fb') + ' show';
+    document.getElementById('overlay').classList.add('show');
+  }
+
+  function closeFeedback() {
+    document.getElementById('feedbackPopup').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  function showResults() {
+    document.getElementById('questionCard').style.display = 'none';
+    document.getElementById('optionsGrid').style.display = 'none';
+    document.getElementById('progressWrap')?.style && (document.querySelector('.progress-wrap').style.display='none');
+    const res = document.getElementById('resultsScreen');
+    res.classList.add('show');
+
+    const pct = (score / (totalQuestions * 10)) * 100;
+    let trophy, title, stars;
+    if(pct >= 90) { trophy='🏆'; title='فوق‌العاده!'; stars='⭐⭐⭐'; }
+    else if(pct >= 60) { trophy='🥈'; title='آفرین!'; stars='⭐⭐'; }
+    else { trophy='🥉'; title='تلاش کردی!'; stars='⭐'; }
+
+    document.getElementById('resultTrophy').textContent = trophy;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('starDisplay').textContent = stars;
+    document.getElementById('resultScore').textContent =
+      `امتیاز: ${toPersian(score)} از ${toPersian(totalQuestions*10)} | جدول ${toPersian(selectedTable===0?'تصادفی':selectedTable)}`;
+
+    if(pct >= 90) launchConfetti(30);
+  }
+
+  function restartGame() {
+    score = 0; lives = 3; current = 0; answered = false;
+    questions = generateQuestions();
+    document.getElementById('questionCard').style.display = '';
+    document.getElementById('optionsGrid').style.display = '';
+    document.querySelector('.progress-wrap').style.display = '';
+    document.getElementById('resultsScreen').classList.remove('show');
+    closeFeedback();
+    loadQuestion();
+  }
+
+  function launchConfetti(count=15) {
+    const colors = ['#FFD93D','#FF6B6B','#6BCB77','#5BC8F5','#C77DFF','#FF9A3C'];
+    for(let i=0;i<count;i++) {
+      setTimeout(()=>{
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left:${Math.random()*100}vw;
+          top:0;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          border-radius:${Math.random()>0.5?'50%':'3px'};
+          width:${6+Math.random()*10}px;
+          height:${6+Math.random()*10}px;
+          animation-duration:${1+Math.random()}s;
+          animation-delay:${Math.random()*0.5}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 2500);
+      }, i*80);
+    }
+  }
+
+  // Start!
+  restartGame();
+</script>
+</body>
+</html>
